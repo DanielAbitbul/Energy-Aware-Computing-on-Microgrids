@@ -1,6 +1,4 @@
-"""Cucumber-style admission control (Wiesner et al., Euro-Par 2022, arXiv 2205.02895).
-
-A delay-tolerant job is admitted only if the forecast free renewable energy
+"""A delay-tolerant job is admitted only if the forecast free renewable energy
 can finish it before its deadline. The strategy shifts both forecasts by
 k standard deviations: runtime = mean + k*std, supply = mean - k*std.
 Pessimistic (k=+1) admits fewer jobs but violates fewer deadlines.
