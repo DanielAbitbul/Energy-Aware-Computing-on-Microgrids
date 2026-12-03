@@ -4,7 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-7th semester AAU project: energy-aware computing on microgrids. Two components are implemented: wind energy forecasting (`src/energy_forecasting`) and LLM workload runtime prediction (`src/workload`). `src/scheduler/` and `src/simulation/` are empty placeholders (`.gitkeep`).
+7th semester AAU project: energy-aware computing on microgrids. Two components are implemented: wind energy forecasting (`src/energy_forecasting`) and LLM workload runtime prediction (`src/workload`). A Cucumber-style admission scheduler lives in `src/scheduler/`. `src/simulation/` is an empty placeholder (`.gitkeep`).
+
+### Proposed problem statement (supervisor: Michele, replied "Ok", to be discussed)
+
+How can scheduling of computational workloads in renewable energy-powered microgrids be optimized by incorporating uncertainty estimates from workload cost prediction models? The project investigates how predictive uncertainty can inform different scheduling strategies, including optimistic and pessimistic approaches, to improve scheduling decisions, maximize renewable energy utilization, and minimize reliance on external power sources.
+
+Supervisor suggestion: model a QoS-violation penalty (a fine, as in many contracts) in the scheduler's payout. This motivates a pessimistic strategy: assume a workload takes mean + 1 std of runtime while energy supply is mean - 1 std. Only the workload model currently outputs a std. The energy forecast is deterministic, so a supply uncertainty estimate would need to be added.
 
 ## Commands
 
@@ -52,6 +58,10 @@ Predicts LLM inference runtime (seconds) from a prompt as a Gaussian (mean and s
 5. **Inference and evaluation** (`inference.py`, `visualization.py`): predictions are produced in normalized space and must be passed through `denormalize_predictions` and `denormalize_targets` (using `metadata["normalization"]["targets"]`) before computing metrics or plots.
 
 Outputs go to `models/`, `reports/results.json` and `reports/figures/`.
+
+### Scheduler (`src/scheduler/`)
+
+Inspired by Cucumber (Wiesner et al., Euro-Par 2022). `admission.py`: `AdmissionScheduler.admit(job)` accepts a job only if forecast free renewable energy and compute time (per slot) can finish it before its deadline. `Strategy` (optimistic/expected/pessimistic, k = -1/0/+1) sets runtime = mean + k*std and supply = mean - k*std. `evaluation.py`: `evaluate` replays admitted jobs against actual runtimes and supply and reports acceptance rate, QoS violations, grid Wh and penalty. Not yet wired to the workload model or energy forecast; supply std defaults to 0.
 
 ### Notes
 
